@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Simulador CDI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <p class="kicker">Simulador CDI</p>
+    <h1>Quanto rende seu dinheiro <em>atrelado ao CDI</em>?</h1>
+    <p class="lead">Ajuste os valores e veja na hora o rendimento bruto, o desconto do Imposto de Renda e quanto sobra líquido no fim do prazo.</p>
+  </header>
+
+  <div class="grid">
+    <!-- Entradas -->
+    <section class="card inputs" aria-labelledby="inputs-title">
+      <h2 id="inputs-title">Sua simulação</h2>
+      <p class="sub">CDI de referência: 13,65% ao ano em 14/12/2026. Você pode editar qualquer valor.</p>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="initial">Valor inicial</label>
+          <div class="input-box"><span class="affix">R$</span><input id="initial" class="wide" type="text" inputmode="decimal" autocomplete="off" value="5.000,00"></div>
+        </div>
+        <input type="range" id="initialRange" min="0" max="50000" step="100" value="5000" aria-label="Valor inicial (controle deslizante)">
+        <div class="range-ends"><span>R$ 0</span><span>R$ 50 mil</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="percent">Percentual do CDI<small>Quanto o investimento paga do CDI</small></label>
+          <div class="input-box"><input id="percent" type="text" inputmode="decimal" autocomplete="off" value="102,52"><span class="affix">% do CDI</span></div>
+        </div>
+        <input type="range" id="percentRange" min="50" max="150" step="0.5" value="102.52" aria-label="Percentual do CDI (controle deslizante)">
+        <div class="range-ends"><span>50%</span><span>150%</span></div>
+        <div class="chips" role="group" aria-label="Percentuais rápidos">
+          <button type="button" class="chip" data-percent="90">90%</button>
+          <button type="button" class="chip" data-percent="100">100%</button>
+          <button type="button" class="chip" data-percent="102.52">102,52%</button>
+          <button type="button" class="chip" data-percent="110">110%</button>
+          <button type="button" class="chip" data-percent="120">120%</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="cdi">Taxa do CDI<small>Referência de 14/12/2026 — editável</small></label>
+          <div class="input-box"><input id="cdi" type="text" inputmode="decimal" autocomplete="off" value="13,65"><span class="affix">% ao ano</span></div>
+        </div>
+        <input type="range" id="cdiRange" min="0" max="20" step="0.05" value="13.65" aria-label="Taxa do CDI (controle deslizante)">
+        <div class="range-ends"><span>0%</span><span>20% ao ano</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="months">Prazo</label>
+          <div class="input-box"><input id="months" type="text" inputmode="numeric" autocomplete="off" value="12"><span class="affix">meses</span></div>
+        </div>
+        <input type="range" id="monthsRange" min="1" max="60" step="1" value="12" aria-label="Prazo em meses (controle deslizante)">
+        <div class="range-ends"><span>1 mês</span><span>60 meses</span></div>
+        <div class="chips" role="group" aria-label="Prazos rápidos">
+          <button type="button" class="chip" data-months="6">6 meses</button>
+          <button type="button" class="chip" data-months="12">1 ano</button>
+          <button type="button" class="chip" data-months="24">2 anos</button>
+          <button type="button" class="chip" data-months="36">3 anos</button>
+          <button type="button" class="chip" data-months="60">5 anos</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="monthly">Aporte mensal <small>Opcional — entra no fim de cada mês</small></label>
+          <div class="input-box"><span class="affix">R$</span><input id="monthly" class="wide" type="text" inputmode="decimal" autocomplete="off" value="0,00"></div>
+        </div>
+        <input type="range" id="monthlyRange" min="0" max="5000" step="50" value="0" aria-label="Aporte mensal (controle deslizante)">
+        <div class="range-ends"><span>R$ 0</span><span>R$ 5 mil/mês</span></div>
+      </div>
+
+      <p class="note">O cálculo usa juros compostos: a taxa anual efetiva é convertida para a taxa mensal equivalente e aplicada mês a mês. Valores acima dos limites dos controles podem ser digitados diretamente.</p>
+    </section>
+
+    <!-- Resultado -->
+    <section class="card result-card" aria-labelledby="result-title">
+      <div class="result-hero">
+        <p class="label" id="result-title">Total líquido ao final</p>
+        <p class="total" id="netTotal">—</p>
+        <p class="total-sub" id="netSummary">—</p>
+        <div class="bar" aria-hidden="true">
+          <div class="seg-invested" id="barInvested" style="width:90%"></div>
+          <div class="seg-yield" id="barYield" style="width:10%"></div>
+        </div>
+        <div class="bar-legend">
+          <span><span class="dot" style="background:#eafff3"></span>Total investido</span>
+          <span><span class="dot" style="background:var(--lime)"></span>Rendimento líquido</span>
+        </div>
+      </div>
+
+      <div class="breakdown">
+        <div class="row">
+          <span class="k">Total investido<small id="investedDetail">—</small></span>
+          <span class="v" id="invested">—</span>
+        </div>
+        <div class="row">
+          <span class="k">Rendimento bruto<small>antes do Imposto de Renda</small></span>
+          <span class="v pos" id="grossYield">—</span>
+        </div>
+        <div class="row">
+          <span class="k">Imposto de Renda<small id="irDetail">—</small></span>
+          <span class="v neg" id="irValue">—</span>
+        </div>
+        <div class="row highlight">
+          <span class="k">Rendimento líquido</span>
+          <span class="v" id="netYield">—</span>
+        </div>
+        <div class="row">
+          <span class="k">Rendimento líquido médio<small>por mês, ao longo do prazo</small></span>
+          <span class="v pos" id="netPerMonth">—</span>
+        </div>
+      </div>
+
+      <div class="rates">
+        <div class="rate-box">
+          <div class="k">Taxa efetiva ao ano</div>
+          <div class="v" id="annualRate">—</div>
+        </div>
+        <div class="rate-box">
+          <div class="k">Taxa mensal equivalente</div>
+          <div class="v" id="monthlyRate">—</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Comparação -->
+  <section class="card compare" aria-labelledby="compare-title">
+    <div class="compare-head">
+      <div>
+        <h2 id="compare-title">Comparação rápida por prazo</h2>
+        <p class="sub" style="margin:0">Mesmo valor inicial, sem aportes mensais, já descontado o IR de cada prazo.</p>
+      </div>
+      <span class="base" id="compareBase">—</span>
+    </div>
+    <div class="table" id="compareTable">
+      <div class="t-row head" aria-hidden="true">
+        <span>Prazo</span><span class="num">Rendimento líquido</span><span class="num">Total líquido</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- IR regressivo -->
+  <section class="card ir" aria-labelledby="ir-title">
+    <h2 id="ir-title">Imposto de Renda regressivo</h2>
+    <p class="sub" style="margin:0">A alíquota cai conforme o tempo aplicado e incide só sobre o rendimento. A faixa do seu prazo está destacada.</p>
+    <div class="brackets" id="brackets">
+      <div class="bracket" data-rate="22.5"><div class="pct">22,5%</div><div class="when">até 180 dias</div></div>
+      <div class="bracket" data-rate="20"><div class="pct">20%</div><div class="when">de 181 a 360 dias</div></div>
+      <div class="bracket" data-rate="17.5"><div class="pct">17,5%</div><div class="when">de 361 a 720 dias</div></div>
+      <div class="bracket" data-rate="15"><div class="pct">15%</div><div class="when">acima de 720 dias</div></div>
+    </div>
+  </section>
+
+  <div class="disclaimer" role="note">
+    <p><strong>Atenção:</strong> isto é apenas uma simulação. O CDI pode mudar ao longo do prazo, resgates em menos de 30 dias podem ter desconto de IOF (não incluído aqui) e o resultado real pode ser diferente. Não é recomendação de investimento.</p>
+  </div>
+
+  <footer>
+    Premissas: prazo convertido em dias aproximados (meses × 365 ÷ 12) para definir a alíquota do IR; aportes mensais entram no fim de cada mês; sem taxas, IOF ou outros descontos além do IR sobre o rendimento.
+  </footer>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
